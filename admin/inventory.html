@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory | Boutique Admin</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <a href="/admin/dashboard.html" class="logo">BOUTIQUE.</a>
+        <p class="admin-subtitle">Admin Panel</p>
+      </div>
+      <nav class="admin-nav">
+        <a href="/admin/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/admin/products.html" class="nav-link">Products</a>
+        <a href="/admin/inventory.html" class="nav-link active">Inventory</a>
+        <a href="/admin/orders.html" class="nav-link">Orders</a>
+      </nav>
+      <div class="admin-footer">
+        <button class="btn btn-outline btn-block" id="admin-logout-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <h1>Inventory Management</h1>
+        <p>Update stock quantities for each product size.</p>
+      </header>
+
+      <div class="admin-section">
+        <div id="inventory-message"></div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Size</th>
+                <th>Stock</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body">
+              <!-- Rows loaded via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/admin-auth.js"></script>
+  <script src="/js/admin-inventory.js"></script>
+</body>
+</html>

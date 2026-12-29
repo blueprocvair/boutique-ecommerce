@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.local
+db/database.sqlite
+public/uploads/*.jpg
+public/uploads/*.png
+public/uploads/*.webp
+public/uploads/*.gif
+.DS_Store
+npm-debug.log*
+*.bak

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | Boutique Admin</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <a href="/admin/dashboard.html" class="logo">BOUTIQUE.</a>
+        <p class="admin-subtitle">Admin Panel</p>
+      </div>
+      <nav class="admin-nav">
+        <a href="/admin/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/admin/products.html" class="nav-link active">Products</a>
+        <a href="/admin/inventory.html" class="nav-link">Inventory</a>
+        <a href="/admin/orders.html" class="nav-link">Orders</a>
+      </nav>
+      <div class="admin-footer">
+        <button class="btn btn-outline btn-block" id="admin-logout-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-header-flex">
+          <div>
+            <h1>Product Management</h1>
+            <p>Add, edit, and publish products.</p>
+          </div>
+          <button class="btn btn-primary" id="open-add-product-btn">Add Product</button>
+        </div>
+      </header>
+
+      <div id="products-message"></div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-table-body">
+            <!-- Rows loaded via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Add / Edit Product Modal -->
+      <div class="modal" id="product-modal" style="display:none;">
+        <div class="modal-backdrop" id="modal-backdrop"></div>
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 id="modal-title">Add Product</h3>
+            <button class="btn-close" id="modal-close">&times;</button>
+          </div>
+          <form id="product-form">
+            <input type="hidden" id="product-id">
+            <div class="form-group">
+              <label>Name</label>
+              <input type="text" id="product-name" name="name" required>
+            </div>
+            <div class="form-group">
+              <label>Slug</label>
+              <input type="text" id="product-slug" name="slug" required placeholder="elegant-dress">
+              <small class="form-hint">URL-friendly identifier.</small>
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="product-category" name="category_id" required>
+                <!-- Categories loaded via JS -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="product-description" name="description" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Price ($)</label>
+              <input type="number" id="product-price" name="price" min="0" step="0.01" required>
+            </div>
+            <div class="form-group checkbox-group">
+              <label style="display:flex;align-items:center;gap:0.5rem;">
+                <input type="checkbox" id="product-published" name="is_published" value="true">
+                Published
+              </label>
+            </div>
+            <div class="form-group checkbox-group">
+              <label style="display:flex;align-items:center;gap:0.5rem;">
+                <input type="checkbox" id="product-hidden" name="is_hidden" value="true">
+                Hidden (unpublish)
+              </label>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-outline" id="modal-cancel">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="modal-save">Save Product</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/admin-auth.js"></script>
+  <script src="/js/admin-products.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmation | Boutique</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="/" class="logo">BOUTIQUE.</a>
+      <nav class="nav">
+        <a href="/catalog.html">Shop</a>
+        <a href="/cart.html" class="nav-cart" aria-label="Shopping cart">
+          <span>Cart</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="confirm-page">
+    <div class="container confirm-inner">
+      <div class="confirm-card">
+        <div class="confirm-icon">&#10004;</div>
+        <h1>Order Confirmed!</h1>
+        <p id="confirm-message">Thank you for your order. Your order has been placed successfully.</p>
+
+        <div class="order-details">
+          <div class="detail-row">
+            <strong>Order Number</strong>
+            <span id="confirm-order-number">#----</span>
+          </div>
+          <div class="detail-row">
+            <strong>Order Date</strong>
+            <span id="confirm-order-date">--</span>
+          </div>
+          <div class="detail-row">
+            <strong>Total Amount</strong>
+            <span id="confirm-total">$0.00</span>
+          </div>
+          <div class="detail-row">
+            <strong>Status</strong>
+            <span class="status-badge status-pending">Pending</span>
+          </div>
+        </div>
+
+        <div class="confirm-actions">
+          <a href="/catalog.html" class="btn btn-outline">Continue Shopping</a>
+          <a href="/" class="btn btn-outline">Home</a>
+        </div>
+
+        <p class="confirm-note">A confirmation with your delivery details will be processed. Please keep your order number for reference.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="/" class="logo">BOUTIQUE.</a>
+        <p>Women's clothing boutique &mdash; demonstration store.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/confirm.js"></script>
+</body>
+</html>
