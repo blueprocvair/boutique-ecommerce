@@ -638,6 +638,53 @@ app.post(
   }
 );
 
+// ---------------------------------------------------------------------------
+// Admin API - One-time credential recovery (TEMPORARY)
+// Allows resetting the existing administrator's email and password.
+// Protected by a one-time recovery token. Remove after use.
+// ---------------------------------------------------------------------------
+const ADMIN_RECOVERY_TOKEN = '122e0934b21cb305b7b6dbe4cda03c89647504992eae22d1';
+
+app.post(
+  '/api/admin/recover',
+  [
+    body('email').isEmail().withMessage('Valid email required'),
+    body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+  ],
+  validationErrorHandler,
+  async (req, res) => {
+    try {
+      const token = req.headers['x-admin-recovery-token'];
+      if (token !== ADMIN_RECOVERY_TOKEN) {
+        return res.status(401).json({ error: 'Invalid recovery token.' });
+      }
+
+      const existing = await get('SELECT COUNT(*) as c FROM admins');
+      if (existing.c !== 1) {
+        return res.status(403).json({ error: 'Recovery only allowed when exactly one admin exists.' });
+      }
+
+      const admin = await get('SELECT id, role FROM admins LIMIT 1');
+      const { email, password } = req.body;
+      const passwordHash = await bcrypt.hash(password, 12);
+
+      await run(
+        "UPDATE admins SET email = ?, password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        [email, passwordHash, admin.id]
+      );
+
+      res.json({
+        success: true,
+        admin: { id: admin.id, email, role: admin.role },
+        message: 'Administrator credentials recovered. Please log in and change your password regularly.',
+      });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Admin recovery failed.' });
+    }
+  }
+);
+
 app.get('/api/auth/me', requireAdmin, (req, res) => {
   res.json({ admin: req.admin });
 });
