@@ -53,7 +53,6 @@ app.use('/uploads', express.static(UPLOAD_DIR));
 // ---------------------------------------------------------------------------
 // Database connection
 // ---------------------------------------------------------------------------
-const fs = require('fs');
 const dbPath = path.join(__dirname, 'db', 'database.sqlite');
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) console.error('Failed to open database:', err.message);
