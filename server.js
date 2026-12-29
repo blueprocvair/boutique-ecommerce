@@ -146,7 +146,7 @@ app.set('trust proxy', 1);
 
 // Serve static files
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(express.static(path.join(__dirname, 'admin')));
+app.use('/admin', express.static(path.join(__dirname, 'admin')));
 
 // ---------------------------------------------------------------------------
 // Security configuration
