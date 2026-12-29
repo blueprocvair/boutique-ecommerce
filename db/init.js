@@ -61,15 +61,12 @@ async function init() {
     console.log('Categories seeded.');
   }
 
-  // Seed admin if none exists
+  // No default admin is seeded. The first administrator must be created
+  // through the secure /api/admin/setup endpoint after deployment.
+  // This prevents hardcoded credentials from being exposed in the repository.
   const existingAdmins = await all('SELECT COUNT(*) as c FROM admins');
   if (existingAdmins[0].c === 0) {
-    const passwordHash = await bcrypt.hash('Admin@2026!', 12);
-    await run(
-      "INSERT INTO admins (username, email, password_hash, role) VALUES (?, ?, ?, ?)",
-      ['admin', 'admin@boutique.demo', passwordHash, 'super_admin']
-    );
-    console.log('Default admin created: username=admin, password=Admin@2026!');
+    console.log('SECURITY: No admin account seeded. Use /api/admin/setup to create the first administrator.');
   }
 
   // Seed demo products if empty

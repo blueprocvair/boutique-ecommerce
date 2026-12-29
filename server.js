@@ -147,6 +147,7 @@ app.set('trust proxy', 1);
 
 // Serve static files
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'admin')));
 
 // ---------------------------------------------------------------------------
 // Security configuration
@@ -586,6 +587,57 @@ app.post('/api/auth/logout', requireAdmin, async (req, res) => {
   res.clearCookie('csrftoken', { path: '/' });
   res.json({ success: true });
 });
+
+// ---------------------------------------------------------------------------
+// Admin API - First-time setup (creates the initial administrator account)
+// Only works when no admins exist yet. Disabled after first admin is created.
+// ---------------------------------------------------------------------------
+app.post(
+  '/api/admin/setup',
+  [
+    body('username').trim().notEmpty().isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters'),
+    body('email').isEmail().withMessage('Valid email required'),
+    body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+  ],
+  validationErrorHandler,
+  async (req, res) => {
+    try {
+      // Prevent setup if admins already exist
+      const existing = await get('SELECT COUNT(*) as c FROM admins');
+      if (existing.c > 0) {
+        return res.status(403).json({ error: 'Admin setup already completed.' });
+      }
+
+      const { username, email, password } = req.body;
+
+      // Ensure username is unique
+      const existingUser = await get('SELECT id FROM admins WHERE username = ?', [username]);
+      if (existingUser) {
+        return res.status(400).json({ error: 'Username already taken.' });
+      }
+
+      const existingEmail = await get('SELECT id FROM admins WHERE email = ?', [email]);
+      if (existingEmail) {
+        return res.status(400).json({ error: 'Email already registered.' });
+      }
+
+      const passwordHash = await bcrypt.hash(password, 12);
+      const result = await run(
+        "INSERT INTO admins (username, email, password_hash, role) VALUES (?, ?, ?, ?)",
+        [username, email, passwordHash, 'super_admin']
+      );
+
+      res.status(201).json({
+        success: true,
+        admin: { id: result.lastID, username, email, role: 'super_admin' },
+        message: 'Administrator account created. Please log in and change your password regularly.',
+      });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Admin setup failed.' });
+    }
+  }
+);
 
 app.get('/api/auth/me', requireAdmin, (req, res) => {
   res.json({ admin: req.admin });

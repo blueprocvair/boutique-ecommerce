@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Setup | Boutique</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="admin-login-page">
+    <div class="login-card">
+      <div class="login-brand">
+        <a href="/" class="logo">BOUTIQUE.</a>
+        <p>Administrator Setup</p>
+      </div>
+
+      <p class="setup-hint">Create your first administrator account. This can only be done once.</p>
+
+      <form id="admin-setup-form">
+        <div class="form-group">
+          <label for="setup-username">Username</label>
+          <input type="text" id="setup-username" name="username" required minlength="3" maxlength="30" placeholder="Choose a username">
+        </div>
+
+        <div class="form-group">
+          <label for="setup-email">Email</label>
+          <input type="email" id="setup-email" name="email" required placeholder="you@example.com">
+        </div>
+
+        <div class="form-group">
+          <label for="setup-password">Password</label>
+          <input type="password" id="setup-password" name="password" required minlength="8" placeholder="At least 8 characters">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="setup-btn">Create Administrator Account</button>
+      </form>
+
+      <div id="setup-message"></div>
+
+      <p class="login-hint"><a href="/admin/index.html">Already have an account? Sign in</a></p>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const setupForm = document.getElementById('admin-setup-form');
+    const setupBtn = document.getElementById('setup-btn');
+    const setupMessage = document.getElementById('setup-message');
+
+    function showMessage(text, type) {
+      setupMessage.textContent = text;
+      setupMessage.className = type;
+      setupMessage.style.display = 'block';
+    }
+
+    setupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setupMessage.style.display = 'none';
+
+      const username = document.getElementById('setup-username').value.trim();
+      const email = document.getElementById('setup-email').value.trim();
+      const password = document.getElementById('setup-password').value;
+
+      if (!username || !email || !password) {
+        showMessage('Please fill in all fields.', 'error');
+        return;
+      }
+
+      setupBtn.disabled = true;
+      setupBtn.textContent = 'Creating Account...';
+
+      try {
+        const res = await fetch('/api/admin/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username, email, password }),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          showMessage(data.message || 'Administrator account created successfully.', 'success');
+          setupBtn.textContent = 'Account Created';
+          setTimeout(() => {
+            window.location.href = '/admin/index.html';
+          }, 1500);
+        } else if (res.status === 403) {
+          showMessage('Admin setup has already been completed. Please sign in instead.', 'error');
+          setupBtn.disabled = false;
+          setupBtn.textContent = 'Create Administrator Account';
+        } else if (res.status === 400) {
+          const body = await res.json();
+          showMessage(body.error || 'Setup failed.', 'error');
+          setupBtn.disabled = false;
+          setupBtn.textContent = 'Create Administrator Account';
+        } else {
+          showMessage('Setup failed. Please try again.', 'error');
+          setupBtn.disabled = false;
+          setupBtn.textContent = 'Create Administrator Account';
+        }
+      } catch (err) {
+        console.error(err);
+        showMessage('Setup failed. Please try again.', 'error');
+        setupBtn.disabled = false;
+        setupBtn.textContent = 'Create Administrator Account';
+      }
+    });
+  </script>
+</body>
+</html>
