@@ -16,6 +16,8 @@ let adminCookie = '';
 let csrfToken = '';
 let testOrderId = '';
 let testProductId = '';
+let adminUsername = 'testadmin';
+let adminPassword = 'TestAdmin@2026!';
 
 function test(name, fn) {
   return fn()
@@ -82,14 +84,11 @@ async function getCsrfToken() {
 
 async function login() {
   const res = await request('POST', '/api/auth/login', {
-    username: 'admin',
-    password: 'Admin@2026!',
+    username: adminUsername,
+    password: adminPassword,
   });
   assert(res.status === 200, 'Login should return 200');
   assert(res.body.success === true, 'Login should succeed');
-  // Extract set-cookie header - we need to capture it differently
-  // The cookie is set via the response, but http.request doesn't give us headers easily
-  // We'll use a manual approach below
   return res;
 }
 
@@ -124,7 +123,7 @@ function loginWithCookie() {
       });
     });
     req.on('error', reject);
-    req.write(JSON.stringify({ username: 'admin', password: 'Admin@2026!' }));
+    req.write(JSON.stringify({ username: adminUsername, password: adminPassword }));
     req.end();
   });
 }
@@ -222,6 +221,17 @@ async function runTests() {
     assert(res.body.customer.name === 'Test Customer', 'Customer name should match');
   });
 
+  // --- Setup: Create first administrator via secure setup endpoint ---
+  // Required because no default admin is seeded (security fix).
+  await (async () => {
+    const res = await request('POST', '/api/admin/setup', {
+      username: adminUsername,
+      email: 'admin@boutique.local',
+      password: adminPassword,
+    });
+    assert(res.status === 200 || res.status === 201 || res.status === 403, 'Admin setup should succeed or already be complete');
+  })();
+
   // --- Group 3: Inventory Management ---
   console.log('\n--- Group 3: Inventory Management ---');
   await test('13. Inventory updates', async () => {
@@ -267,7 +277,7 @@ async function runTests() {
   await test('16. Administrator authentication', async () => {
     const res = await request('GET', '/api/auth/me');
     assert(res.status === 200, 'Auth me should return 200');
-    assert(res.body.admin.username === 'admin', 'Admin should be authenticated');
+    assert(res.body.admin.username === adminUsername, 'Admin should be authenticated');
   });
 
   await test('17. Unauthorized administrator access rejection', async () => {
