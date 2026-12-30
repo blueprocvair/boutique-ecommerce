@@ -533,7 +533,7 @@ app.post(
     try {
       const { username, password } = req.body;
 
-      const admin = await get('SELECT * FROM admins WHERE username = ? AND is_active = 1', [username]);
+      const admin = await get('SELECT * FROM admins WHERE (username = ? OR email = ?) AND is_active = 1', [username, username]);
       if (!admin) {
         return res.status(401).json({ error: 'Invalid credentials.' });
       }
